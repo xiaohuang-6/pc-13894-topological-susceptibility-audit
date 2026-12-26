@@ -651,9 +651,18 @@ def run_all(
         xx = Tc_tw / T_tw
         return ((c0 + c1 * a_tw**2) * (xx**pp) / (1.0 + b1 * xx + b2 * xx**2) - y_tw) / e_tw
     sol_tw = optimize.least_squares(tw_res, [1.89, 32.2, 2.03, -2.42, 6.25])
-    cov_tw = np.linalg.inv(sol_tw.jac.T @ sol_tw.jac)
+    jtj_tw = sol_tw.jac.T @ sol_tw.jac
+    cov_tw = np.linalg.inv(jtj_tw)
     err_tw = np.sqrt(np.diag(cov_tw))
-    chi2_tw_dof = float(np.sum(sol_tw.fun**2)) / 10.0
+    cond_tw = 1.0 / np.sqrt(np.diag(jtj_tw))
+    chi2_tw = float(np.sum(sol_tw.fun**2))
+    chi2_tw_dof = chi2_tw / 10.0
+    sqrt_chi2_tw_dof = math.sqrt(chi2_tw_dof)
+    tw_names = ("c0", "c1", "p", "b1", "b2")
+    tw_quoted_err = {k: float(tw["reported_fit"][k][1]) for k in tw_names}
+    tw_marg_over_q = {k: float(err_tw[i] / tw_quoted_err[k]) for i, k in enumerate(tw_names)}
+    tw_cond_over_q = {k: float(cond_tw[i] / tw_quoted_err[k]) for i, k in enumerate(tw_names)}
+    tw_birge_over_q = {k: float(err_tw[i] * sqrt_chi2_tw_dof / tw_quoted_err[k]) for i, k in enumerate(tw_names)}
     corr_tw_c0c1 = float(cov_tw[0, 1] / (err_tw[0] * err_tw[1]))
     x430 = Tc_tw / 430.0
     tw_430_MeV = float(sol_tw.x[0] * x430 ** sol_tw.x[2] / (1.0 + sol_tw.x[3] * x430 + sol_tw.x[4] * x430**2) * hbarc)
@@ -661,6 +670,20 @@ def run_all(
         raise AssertionError(f"TWQCD chi2/dof mismatch: {chi2_tw_dof}")
     if tw_430_MeV < 35.0:
         raise AssertionError(f"TWQCD 430 MeV check failed: {tw_430_MeV}")
+    # Conditional (fixed-parameter) errors are 0.070..0.304x quoted (NOT consistent with quoted)
+    if not all(0.05 < v < 0.35 for v in tw_cond_over_q.values()):
+        raise AssertionError(f"TWQCD conditional/quoted ratios out of expected band: {tw_cond_over_q}")
+    # Marginal/quoted ~9-11x holds for c0 and b2 ONLY; c1, p, b1 are ~2.6, 4.2, 3.4x (unrescaled)
+    if not (9.0 < tw_marg_over_q["c0"] < 11.0 and 9.0 < tw_marg_over_q["b2"] < 11.0):
+        raise AssertionError(f"TWQCD c0/b2 marginal/quoted out of 9-11x: {tw_marg_over_q}")
+    if not (2.0 < tw_marg_over_q["c1"] < 3.2 and 3.5 < tw_marg_over_q["p"] < 4.8 and 2.8 < tw_marg_over_q["b1"] < 4.0):
+        raise AssertionError(f"TWQCD c1/p/b1 marginal/quoted unexpected: {tw_marg_over_q}")
+    if checks_cfg and checks_cfg.get("test_twqcd_conditional_eq_quoted"):
+        if not all(0.8 <= v <= 1.2 for v in tw_cond_over_q.values()):
+            raise AssertionError(f"TWQCD conditional==quoted claim rejected: {tw_cond_over_q}")
+    if checks_cfg and checks_cfg.get("test_twqcd_uniform_9_11x"):
+        if not all(9.0 <= v <= 11.0 for v in tw_marg_over_q.values()):
+            raise AssertionError(f"TWQCD uniform 9-11x claim rejected: {tw_marg_over_q}")
 
     # Ding 2026 (2611.09150) T=210.8 MeV rescaling
     dg = pub["ding_2026_T211"]
@@ -781,15 +804,21 @@ def run_all(
             "tensions_sp_vs_bmwc_sym": tensions_sp_bmwc,
             "tensions_pss_gauge_vs_bmwc_sym": tensions_pss_bmwc,
             "tensions_pss_fermion_vs_bmwc_sym": tensions_pss_f_bmwc,
+            "comparison_charm_matched": False,
             "bonanno2024_T570_4pt": {"chi14_MeV": b24_all[0], "err": b24_all[1], "chi2": b24_all[2], "dof": b24_all[3]},
             "bonanno2024_T570_3pt": {"chi14_MeV": b24_no0[0], "err": b24_no0[1], "chi2": b24_no0[2], "dof": b24_no0[3]},
             "twqcd_refit": {
-                "c0": float(sol_tw.x[0]), "ec0": float(err_tw[0]),
-                "c1": float(sol_tw.x[1]), "ec1": float(err_tw[1]),
-                "p": float(sol_tw.x[2]), "ep": float(err_tw[2]),
-                "b1": float(sol_tw.x[3]), "eb1": float(err_tw[3]),
-                "b2": float(sol_tw.x[4]), "eb2": float(err_tw[4]),
+                "c0": float(sol_tw.x[0]), "ec0": float(err_tw[0]), "ec0_cond": float(cond_tw[0]),
+                "c1": float(sol_tw.x[1]), "ec1": float(err_tw[1]), "ec1_cond": float(cond_tw[1]),
+                "p": float(sol_tw.x[2]), "ep": float(err_tw[2]), "ep_cond": float(cond_tw[2]),
+                "b1": float(sol_tw.x[3]), "eb1": float(err_tw[3]), "eb1_cond": float(cond_tw[3]),
+                "b2": float(sol_tw.x[4]), "eb2": float(err_tw[4]), "eb2_cond": float(cond_tw[4]),
+                "marg_over_quoted": tw_marg_over_q,
+                "cond_over_quoted": tw_cond_over_q,
+                "marg_birge_over_quoted": tw_birge_over_q,
+                "chi2": chi2_tw,
                 "chi2_dof": chi2_tw_dof,
+                "sqrt_chi2_dof": sqrt_chi2_tw_dof,
                 "corr_c0_c1": corr_tw_c0c1,
                 "cont_430_MeV": tw_430_MeV,
             },
@@ -803,7 +832,7 @@ def run_all(
 
 
 def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[str]]:
-    """Verify 18 independent tamper mutations are all rejected."""
+    """Verify 20 independent tamper mutations are all rejected."""
     tests = []
 
     def mutate_manifest_sha(m, p, s):
@@ -864,6 +893,12 @@ def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[st
     def mutate_unrestricted_snr(m, p, s):
         return None  # uses checks_cfg below
 
+    def mutate_twqcd_cond_eq_quoted(m, p, s):
+        return None  # uses checks_cfg below
+
+    def mutate_twqcd_uniform_9_11x(m, p, s):
+        return None  # uses checks_cfg below
+
     r_tamper, s_tamper = sp.symbols("r s", positive=True)
     old_wrong_r_chpt = (4 * r_tamper + 2 * (1 + r_tamper) ** 2 / s_tamper) / (
         (1 + r_tamper) ** 2 * (1 + 2 / s_tamper)
@@ -888,6 +923,8 @@ def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[st
         ("ding_2026_shift", mutate_ding_2026),
         ("thm3_old_wrong_chpt_formula", mutate_old_chpt_formula),
         ("thm1_unrestricted_snr_monotonicity", mutate_unrestricted_snr),
+        ("twqcd_conditional_eq_quoted_claim", mutate_twqcd_cond_eq_quoted),
+        ("twqcd_uniform_9_11x_claim", mutate_twqcd_uniform_9_11x),
     ]
     caught = []
     for name, fn in cases:
@@ -912,6 +949,10 @@ def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[st
             cfg = {"r_chpt_override": old_wrong_r_chpt}
         elif name == "thm1_unrestricted_snr_monotonicity":
             cfg = {"test_unrestricted_fixed_b": True}
+        elif name == "twqcd_conditional_eq_quoted_claim":
+            cfg = {"test_twqcd_conditional_eq_quoted": True}
+        elif name == "twqcd_uniform_9_11x_claim":
+            cfg = {"test_twqcd_uniform_9_11x": True}
         try:
             run_all(m_c, p_c, s_c, solve_bin=None, skip_tamper_mutations=True, checks_cfg=cfg)
         except AssertionError:
@@ -923,7 +964,7 @@ def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[st
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tamper", action="store_true", help="Run 18-case tamper rejection suite.")
+    ap.add_argument("--tamper", action="store_true", help="Run 20-case tamper rejection suite.")
     ap.add_argument("--write-json", default="", help="Optional output path for full verification JSON.")
     args = ap.parse_args()
 
@@ -945,6 +986,7 @@ def main() -> int:
                 "shard_zero_se", "shard_k2_bias_shift", "shard_y_bias_shift", "bmwc_header_sign",
                 "bmwc_slope_shift", "athenodorou_table_shift", "bonanno_570_shift", "ding_2026_shift",
                 "thm3_old_wrong_chpt_formula", "thm1_unrestricted_snr_monotonicity",
+                "twqcd_conditional_eq_quoted_claim", "twqcd_uniform_9_11x_claim",
             ) if k not in names]
             print("MISSED:", missed, file=sys.stderr)
             return 1
@@ -985,7 +1027,7 @@ def main() -> int:
         "ding2026_211_rescaled_fm4": f"{t4['ding2026_T211_rescaled_fm4'][0]:.5f}",
         "problem": "PC-013894",
         "replay_max_rel_64rows": f"{sr['replay_max_rel_64rows']:.3e}" if sr["replay_max_rel_64rows"] is not None else "skipped",
-        "tamper_tests_rejected": "18/18",
+        "tamper_tests_rejected": "20/20",
         "thm1_c4_64": f"{t1['c4_64']:.6f}",
         "thm1_lam_half_snr": t1["lam_half_snr_50d"],
         "thm1_lam_star_b001": f"{t1['lam_star_b001']:.6f}",
@@ -998,8 +1040,10 @@ def main() -> int:
         "thm3_r_chpt_minus_diga": f"{t3['r_chpt_minus_diga']:.5f}",
         "thm3_r_chpt_z048": f"{t3['r_chpt_z048_s2742']:.5f}",
         "thm3_r_diga_z048": f"{t3['r_diga_z048']:.5f}",
+        "twqcd_cond_over_quoted_range": f"{min(t4['twqcd_refit']['cond_over_quoted'].values()):.3f}-{max(t4['twqcd_refit']['cond_over_quoted'].values()):.3f}",
         "twqcd_cont_430_MeV": f"{t4['twqcd_refit']['cont_430_MeV']:.2f}",
         "twqcd_corr_c0_c1": f"{t4['twqcd_refit']['corr_c0_c1']:.4f}",
+        "twqcd_marg_over_quoted_c0_b2": f"{t4['twqcd_refit']['marg_over_quoted']['c0']:.2f}/{t4['twqcd_refit']['marg_over_quoted']['b2']:.2f}",
         "upstream_errors_verified": t4["upstream_errors_verified"],
     }
     print("SUMMARY_JSON=" + json.dumps(summary, sort_keys=True))

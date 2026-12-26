@@ -7,8 +7,8 @@
       "sha256": "ea6d9d20e789a31e7298e7b704ed5efcf2f23a067d37f28f24500e6a2dfad3ad"
     },
     "README.md": {
-      "bytes": 5288,
-      "sha256": "801a46776755a0c7fbc7b12c468e52b4b75949d43d0eeb9db974b8a75b3fe6ba"
+      "bytes": 5312,
+      "sha256": "ba814166a4b635d8b1d1d7b5fbf10c34d4d90aaef6c3e26700aaeb244b539a80"
     },
     "archive/README.md": {
       "bytes": 715,
@@ -39,8 +39,8 @@
       "sha256": "910576b5071cab8a26c7b15900ae5015406e557ccd4318207f5d4704115b89fd"
     },
     "check_output.txt": {
-      "bytes": 1262,
-      "sha256": "89d76700e336941084b12fcfa4bcdf9c98a0846a1df630777ce5d8d9015c39f3"
+      "bytes": 1355,
+      "sha256": "952ed4ba0794c9549873c6cea9dab5295bd44e3a7de8951109cd362ecc348be8"
     },
     "data/archive_manifest.json": {
       "bytes": 2019,
@@ -51,28 +51,28 @@
       "sha256": "ce7979c862b15ef494c13395faff5059a7e8f0965efddd68f7a4b53544e8fa11"
     },
     "data/verification_results.json": {
-      "bytes": 9303,
-      "sha256": "dfdcfd754d51425684f0deb7e07f13bf9bfb2e3103f212318cd979d9c25d54b6"
+      "bytes": 10229,
+      "sha256": "ff93dc1f29de29d05dbb90251bc444b01a0e1c3ac679000f1b562e59445b9b36"
     },
     "log.md": {
-      "bytes": 5714,
-      "sha256": "904b768ddb40d0d605c4a94dc9ea780758b0fad8b1ab9591bc381996181c8304"
+      "bytes": 7370,
+      "sha256": "f322e5835e10fea2c2afc5a9a246e7ee1b6cd4fcc1c823c483b3b6040add10df"
     },
     "proof.md": {
-      "bytes": 25334,
-      "sha256": "cae2c104aaa85650622992af9111008406a07cc3e0d50fc56720926ac4e59bfa"
+      "bytes": 26474,
+      "sha256": "a331d596a3f5810052565082a957149abef1d134d6761b3e217810c14c78119f"
     },
     "scripts/verify_all.py": {
-      "bytes": 51114,
-      "sha256": "e24c7b93fe4aea6277d8b72b181e8b78661cdfcdd3df7a9b54d103709a2144ee"
+      "bytes": 54274,
+      "sha256": "575c876f9e4bbaff1dd38c1aaf87244cc5e77491953bdbf86ebd3cbfdebb2eeb"
     },
     "src/solve_fixed.cpp": {
       "bytes": 12837,
       "sha256": "2dd63d85ce916d1b177a9fa5a2009fbbc8dc4db7afa310da4f38947aa7fe2f79"
     },
     "trace/events.jsonl": {
-      "bytes": 3520,
-      "sha256": "5d15bb97b4e6253f97cb54366fac8756dcfea51472cfe7dca33057b274805855"
+      "bytes": 4425,
+      "sha256": "47c69c0a5bd197beddb4cdb7f80905e358eedbcf1e6fd2a0fe80a596ae30ce9e"
     },
     "verify.sh": {
       "bytes": 536,
@@ -81,7 +81,7 @@
   },
   "problem": "PC-013894",
   "tamper_command": "PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/verify_all.py --tamper",
-  "tamper_tests_rejected": "18/18",
+  "tamper_tests_rejected": "20/20",
   "title": "Archive audit, exact Skellam cumulant and continuum-limit bounds, and primary-source lattice audit for hot-QCD topological susceptibility",
   "verify_command": "PYTHONDONTWRITEBYTECODE=1 bash verify.sh"
 }

@@ -128,11 +128,11 @@ explaining why both regimes agree within `~0.22%` around BMWc's constant rescali
 
 ## Theorem 4 / Primary-Source Lattice-QCD Audit (155–1000 MeV)
 
-All comparisons below parse published tables transcribed verbatim into `data/published_lattice_data.json` from downloaded arXiv LaTeX sources, aligned to the isospin-symmetric convention ($m_u = m_d = m_\ell^{\mathrm{phys}}$; BMWc Table S9 divided by `0.88`; PSS 2016 rescaled by $135/160$ in $\chi^{1/4}$).
+All comparisons below parse published tables transcribed verbatim into `data/published_lattice_data.json` from downloaded arXiv LaTeX sources, aligned to the isospin-symmetric convention **only** ($m_u = m_d = m_\ell^{\mathrm{phys}}$; BMWc Table S9 divided by `0.88`; PSS 2016 rescaled by $135/160$ in $\chi^{1/4}$). **No charm/bottom matching is applied** above $T \approx 250\;\mathrm{MeV}$, so the table and all $\sigma$ tensions below are **not charm-matched** (each column's active flavor content is stated explicitly).
 
-### Cross-Collaboration Common-Scheme Summary ($\chi^{1/4}$ in MeV)
+### Cross-Collaboration Isospin-Corrected Summary — NOT Charm-Matched ($\chi^{1/4}$ in MeV)
 
-| $T$ [MeV] | BMWc `1606.07494` (no-iso) | PSS `1606.03145` gauge ($\times 135/160$) | Athenodorou `2208.08921` SP | Bonanno `2404.14151` | SP vs BMWc | PSS-g vs BMWc |
+| $T$ [MeV] | BMWc `1606.07494` ($u,d,s,c,b$; no-iso) | PSS `1606.03145` gauge ($N_f=2+1$; $\times 135/160$) | Athenodorou `2208.08921` SP ($N_f=2+1$) | Bonanno `2404.14151` ($N_f=2+1$) | SP ($2+1$) vs BMWc ($u,d,s,c,b$) | PSS-g ($2+1$) vs BMWc ($u,d,s,c,b$) |
 |---:|---:|---:|---:|---:|---:|---:|
 | 230 | `31.67(1.09)` | — | `49(11)` | — | `+1.57σ` | `+0.59σ` |
 | 300 | `17.91(0.62)` | — | `41(8)` | — | **`+2.88σ`** | `+1.28σ` |
@@ -140,7 +140,7 @@ All comparisons below parse published tables transcribed verbatim into `data/pub
 | 430 | `9.02(0.37)` | — | `15(5)` | — | `+1.19σ` | `+0.89σ` |
 | 570 | `5.35(0.27)` | — | `8(6)` | `6.15(1.24)` | `+0.44σ` | — |
 
-*(PSS exact continuum rows from `cont_gauge.dat` and `cont_fermion.dat` are stored in `data/published_lattice_data.json`; PSS fermion vs. BMWc tensions are `+0.13σ` at 230 MeV, `+0.01σ` at 300 MeV, `-0.20σ` at 365 MeV, `-0.29σ` at 430 MeV, and `-0.35σ` at 500 MeV. Note that PSS `m_pi = 160 -> 135` MeV rescaling assumes DIGA $\chi^{1/4} \propto m_\pi$.)*
+*(PSS exact continuum rows from `cont_gauge.dat` and `cont_fermion.dat` are stored in `data/published_lattice_data.json`; PSS $N_f=2+1$ fermion vs. BMWc $u,d,s,c,b$ no-iso tensions — likewise **not charm-matched** — are `+0.13σ` at 230 MeV, `+0.01σ` at 300 MeV, `-0.20σ` at 365 MeV, `-0.29σ` at 430 MeV, and `-0.35σ` at 500 MeV. Note that PSS `m_pi = 160 -> 135` MeV rescaling assumes DIGA $\chi^{1/4} \propto m_\pi$, and BMWc includes charm and bottom while PSS, Athenodorou, and Bonanno are $N_f=2+1$.)*
 
 ### Key Independent Checks
 
@@ -148,7 +148,9 @@ All comparisons below parse published tables transcribed verbatim into `data/pub
 - **Athenodorou et al. `2208.08921` Table 3:** Refitting gives $b_{\mathrm{SP}} = 1.823(435)$ ($\chi^2/\mathrm{dof} = 1.78/3$) all points and `2.630(810)` (`0.15/2`) excluding 230 MeV; $b_{\mathrm{gluo}} = 1.671(503)$ (`0.72/3`) and `2.430(1.086)` (`0.03/2`).
 - **Bonanno et al. `2404.14151` Table 5 ($T = 570$ MeV):** Linear-in-$a^2$ WLS gives `6.15(1.24)` MeV (4 pts, $\chi^2/\mathrm{dof} = 3.07/2$) and `5.88(1.45)` MeV (3 pts, `2.94/1`), reproducing `6.2(1.2)` and `6.0(1.5)` MeV.
 - **Ding et al. `2611.09150` ($T = 210.8$ MeV):** Rescaling $0.00833(54)\times(10/27.42(12))^{1.81(10)}$ yields `0.001342(161)` fm$^{-4}$, matching the reported `0.00134(15)` fm$^{-4}$.
-- **TWQCD `2204.01556` Table 1 (15 ensembles):** Nonlinear WLS refit of $\chi_t^{1/4}(a,T) = (c_0 + c_1 a^2)\frac{(T_c/T)^p}{1 + b_1(T_c/T) + b_2(T_c/T)^2}$ reproduces central values (`c0 = 1.882`, `c1 = 30.65`, `p = 2.038`, `b1 = -2.464`, `b2 = 6.282`, $\chi^2/\mathrm{dof} = 0.241$, `corr(c0, c1) = +0.2312`, continuum `47.99` MeV at 430 MeV), **yet full marginalized covariance errors** (`ec0 = 0.318`, `ec1 = 17.52`, `ep = 0.208`, `eb1 = 0.638`, `eb2 = 1.322`) are **`~9–11×` larger** than the paper's quoted `c0 = 1.89(3)`, `b2 = 6.25(14)` (which appear consistent with conditional/fixed-parameter uncertainties rather than marginalized covariance bounds).
+- **TWQCD `2204.01556` Table 1 (15 ensembles, $N_f = 2+1+1$):** Nonlinear WLS refit of $\chi_t^{1/4}(a,T) = (c_0 + c_1 a^2)\frac{(T_c/T)^p}{1 + b_1(T_c/T) + b_2(T_c/T)^2}$ reproduces central values (`c0 = 1.882`, `c1 = 30.65`, `p = 2.038`, `b1 = -2.464`, `b2 = 6.282`, $\chi^2/\mathrm{dof} = 2.405/10 = 0.241$, `corr(c0, c1) = +0.2312`, continuum `47.99` MeV at 430 MeV). Comparing against the paper's quoted uncertainties (`0.03, 6.8, 0.05, 0.19, 0.14`) before any $\sqrt{\chi^2/\mathrm{dof}} = 0.4904$ rescaling:
+  - **Full marginalized covariance errors** (`0.3180, 17.52, 0.2084, 0.6383, 1.322`) are **`10.60×` (`c0`) and `9.44×` (`b2`) larger** (`~9–11×` holds for `c0` and `b2` **only**), versus **`2.58×` (`c1`), `4.17×` (`p`), and `3.36×` (`b1`)** (after $\sqrt{\chi^2/\mathrm{dof}}$ rescaling, the ratios are `5.20×, 1.26×, 2.04×, 1.65×, 4.63×`).
+  - **Conditional (fixed-other-four-parameters) errors** $1/\sqrt{(J^T J)_{ii}}$ are `0.0091` (`c0`), `1.994` (`c1`), `0.0069` (`p`), `0.0133` (`b1`), and `0.0239` (`b2`) — only **`0.070×` to `0.304×`** of the quoted values (`0.304×, 0.293×, 0.138×, 0.070×, 0.171×`), so the quoted errors are **not** consistent with conditional/fixed-parameter uncertainties either (they lie strictly between conditional and marginalized uncertainties).
 
 ### Verbatim Upstream Error Catalogue (14 Entries Verified Directly from arXiv LaTeX)
 
