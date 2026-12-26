@@ -120,6 +120,7 @@ def run_all(
     arch_shards: Dict[int, Dict[str, Any]],
     solve_bin: str | None,
     skip_tamper_mutations: bool = False,
+    checks_cfg: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
     # ------------------------------------------------------------------
     # 1. Archive manifest & lossless SHA-256 verification
@@ -296,10 +297,10 @@ def run_all(
     # Also kurtosis-corrected Jensen factor: E[s_B]/sigma ~ 1 - (2 + gamma_2(y_block)) / (8B) = 1 - (2 + B*kurt(zy_true)) / (8B)
     jensen_k_pred = 1.0 - (2.0 + B_arch * zy_true_kurt) / (8.0 * B_arch)
 
-    # Exact monotonicity & variance-wall theorem for SNR(y_hat) at small b << 1, large N:
-    # lim_{N->oo} N*Var(y)*V^2 = lambda^2 * (2*lambda^2 + 6*lambda + 3) / 12
-    # => SNR(y_hat) / (b * sqrt(M_tot)) = sqrt(3) / (2 * sqrt(2*lambda^2 + 6*lambda + 3))
-    # Strictly decreasing for ALL lambda > 0 (since d/dlambda (2*lambda^2 + 6*lambda + 3) = 4*lambda + 6 > 0)!
+    # Leading small-b (b << min(1, lambda), i.e., fixed lambda > 0 and b -> 0+) variance wall:
+    # lim_{N->oo} N*Var(y)*V^2 = lambda^2 * (2*lambda^2 + 6*lambda + 3) / 12 + O(b)
+    # => SNR(y_hat) / (b * sqrt(M_tot)) -> sqrt(3) / (2 * sqrt(2*lambda^2 + 6*lambda + 3))
+    # Strictly decreasing for ALL lambda > 0 ONLY in this b << min(1, lambda) regime!
     Vy_inf = sp.simplify(sp.limit(N_s * Vy_b0, N_s, sp.oo))
     lead_lam4 = sp.Poly(sp.expand(Vy_inf), lam_s).coeff_monomial(lam_s**4)
     if lead_lam4 != sp.Rational(1, 6):
@@ -311,19 +312,57 @@ def run_all(
     d_snr2_num = sp.numer(sp.together(sp.diff(snr2_fn, lam_s)))
     if sp.simplify(d_snr2_num + 3 * (2 * lam_s + 3)) != 0:
         raise AssertionError(f"Unexpected d(SNR^2)/dlambda numerator: {d_snr2_num}")
-    snr_ceiling = mp.mpf("0.5")  # lim_{lambda->0+} SNR / (b * sqrt(M_tot)) = 1/2
+    snr_ceiling = mp.mpf("0.5")  # lim_{lam->0+} lim_{b->0+} SNR / (b * sqrt(M_tot)) = 1/2
     Vy_inf_mp = lambda L: (L**2 * (2 * L**2 + 6 * L + 3)) / 12
     lam_min_arch = float(lam.min())
     lam_max_arch = float(lam.max())
     snr_coeff_min = (mp.mpf(lam_min_arch) / 4) / mp.sqrt(Vy_inf_mp(mp.mpf(lam_min_arch)))
     snr_coeff_max = (mp.mpf(lam_max_arch) / 4) / mp.sqrt(Vy_inf_mp(mp.mpf(lam_max_arch)))
-    # 50-dps exact lambda where SNR drops to half its ceiling (2*lam^2 + 6*lam + 3 = 12 => lam = (-3 + sqrt(27))/2)
+    # 50-dps exact lambda where leading b<<lam SNR drops to half its ceiling (2*lam^2 + 6*lam + 3 = 12)
     lam_half_snr = (mp.mpf(-3) + mp.sqrt(27)) / 2
     snr_penalty_max = snr_ceiling / snr_coeff_max
     sample_mult_max = snr_penalty_max**2
     # General-b exact large-N leading coefficient check for b*lam/4 Poisson shot noise
     if sp.expand(Vy_gen_inf).coeff(lam_s, 1) != b_s / 4:
         raise AssertionError("General-b O(lambda) variance term mismatch")
+    # Exact fixed-b > 0 fixed-sample-count SNR behavior: vanishes as lambda -> 0+ and peaks at unique lam_*(b)!
+    snr2_gen_M = sp.simplify((lam_s / 4) ** 2 / Vy_gen_inf)  # SNR^2 / (b^2 * M_tot)
+    if sp.limit(snr2_gen_M, lam_s, 0) != 0:
+        raise AssertionError("Fixed-b > 0 SNR must vanish as lambda -> 0+")
+    g_cubic = 4 * lam_s**3 + 6 * (1 + 3 * b_s) * lam_s**2 - 3 * b_s
+    if sp.simplify(sp.numer(sp.together(sp.diff(snr2_gen_M, lam_s))) + 6 * g_cubic) != 0:
+        raise AssertionError("General-b fixed-M SNR peak cubic mismatch")
+    if sp.simplify(g_cubic.subs(lam_s, sp.sqrt(b_s / 2)) - (sp.sqrt(2) * b_s ** sp.Rational(3, 2) + 9 * b_s**2)) != 0:
+        raise AssertionError("General-b upper bound g(sqrt(b/2)) mismatch")
+    b001 = mp.mpf("0.01")
+    roots_001 = mp.polyroots([mp.mpf(4), 6 * (1 + 3 * b001), mp.mpf(0), -3 * b001])
+    lam_star_b001 = [rt.real for rt in roots_001 if abs(rt.imag) < mp.mpf("1e-30") and rt.real > 0][0]
+    if not (0 < lam_star_b001 < mp.sqrt(b001 / 2)):
+        raise AssertionError(f"Unexpected lam_*(0.01): {lam_star_b001}")
+    Vy_gen_mp = lambda L, bb: (
+        bb * L / 4
+        + (L**2 / 4) * (1 + 11 * bb + mp.mpf("8.5") * bb**2)
+        + (L**3 / 2) * (1 + 3 * bb)
+        + L**4 / 6
+    )
+    snr_gen_over_b = lambda L, bb: (L / 4) / mp.sqrt(Vy_gen_mp(L, bb))
+    snr_peak_b001 = snr_gen_over_b(lam_star_b001, b001)
+    snr_b001_lam0001 = snr_gen_over_b(mp.mpf("0.001"), b001)
+    if not (snr_peak_b001 > snr_b001_lam0001):
+        raise AssertionError("General-b b=0.01 interior maximum check failed")
+    if checks_cfg and checks_cfg.get("test_unrestricted_fixed_b"):
+        # Tamper test: asserting strict monotonicity at fixed b=0.01 must FAIL!
+        if not (snr_b001_lam0001 > snr_peak_b001):
+            raise AssertionError(
+                "Unrestricted fixed-b SNR monotonicity rejected: at b=0.01, SNR rises from "
+                f"{mp.nstr(snr_b001_lam0001, 6)} (lam=0.001) to {mp.nstr(snr_peak_b001, 6)} (lam_*={mp.nstr(lam_star_b001, 6)})"
+            )
+    # Fixed spacetime-volume cost C_vol = M_tot * lambda: strictly decreasing for ALL b >= 0, lambda > 0
+    snr2_cost = sp.simplify((b_s * lam_s / 4) ** 2 / (lam_s * Vy_gen_inf))
+    d_cost = sp.factor(sp.diff(snr2_cost, lam_s))
+    d_cost_expected_num = -9 * b_s**2 * (17 * b_s**2 + 24 * b_s * lam_s + 22 * b_s + 4 * lam_s**2 + 8 * lam_s + 2)
+    if sp.simplify(sp.numer(sp.together(d_cost)) - d_cost_expected_num) != 0:
+        raise AssertionError(f"Fixed-volume-cost derivative mismatch: {d_cost}")
 
     # Rare-sector false-DIGA trap: Q in {-1, 0, +1}, P(|Q|=1) = 2p
     p_s = sp.symbols("p", positive=True)
@@ -456,13 +495,27 @@ def run_all(
     # 6. Theorem 3: Isospin ordering, DIGA exponent, 2-loop RG, charm matching
     # ------------------------------------------------------------------
     r_sym, s_sym = sp.symbols("r s", positive=True)
+    mu_sym, md_sym, ms_sym = sp.symbols("m_u m_d m_s", positive=True)
+    ml_sym = (mu_sym + md_sym) / 2
     R_diga = 4 * r_sym / (1 + r_sym) ** 2
-    R_chpt = (4 * r_sym + 2 * (1 + r_sym) ** 2 / s_sym) / ((1 + r_sym) ** 2 * (1 + 2 / s_sym))
+    # Exact 3-flavor LO chiPT ratio from chi ~ (1/m_u + 1/m_d + 1/m_s)^(-1), with r=m_u/m_d, s=m_s/m_l
+    R_chpt_from_chi = sp.simplify(
+        ((1 / mu_sym + 1 / md_sym + 1 / ms_sym) ** -1)
+        / ((2 / ml_sym + 1 / ms_sym) ** -1)
+    ).subs({mu_sym: r_sym * md_sym, ms_sym: s_sym * (1 + r_sym) / 2 * md_sym})
+    R_chpt = (4 * r_sym + 2 * r_sym / s_sym) / ((1 + r_sym) ** 2 + 2 * r_sym / s_sym)
+    if checks_cfg and checks_cfg.get("r_chpt_override") is not None:
+        R_chpt = checks_cfg["r_chpt_override"]
+    if sp.simplify(R_chpt - R_chpt_from_chi) != 0:
+        raise AssertionError(f"3-flavor LO chiPT ratio mismatch vs (1/m_u+1/m_d+1/m_s)^-1: {R_chpt}")
+    if sp.limit(R_chpt, r_sym, 0) != 0:
+        raise AssertionError(f"3-flavor LO chiPT ratio fails r->0 limit: {sp.limit(R_chpt, r_sym, 0)}")
     diff_chpt_diga = sp.factor(R_chpt - R_diga)
     diff_1_chpt = sp.factor(1 - R_chpt)
-    if sp.simplify(diff_chpt_diga - 2 * (1 - r_sym) ** 2 / ((1 + r_sym) ** 2 * (s_sym + 2))) != 0:
+    denom_chpt = s_sym * (1 + r_sym) ** 2 + 2 * r_sym
+    if sp.simplify(diff_chpt_diga - 2 * r_sym * (1 - r_sym) ** 2 / ((1 + r_sym) ** 2 * denom_chpt)) != 0:
         raise AssertionError("Isospin ordering identity 1 failed")
-    if sp.simplify(diff_1_chpt - (1 - r_sym) ** 2 * s_sym / ((1 + r_sym) ** 2 * (s_sym + 2))) != 0:
+    if sp.simplify(diff_1_chpt - s_sym * (1 - r_sym) ** 2 / denom_chpt) != 0:
         raise AssertionError("Isospin ordering identity 2 failed")
 
     qp = pub["quark_mass_parameters"]
@@ -470,11 +523,14 @@ def run_all(
     s0, es = mp.mpf(str(qp["ms_ml_flag2024_via_ding2026"]["value"])), mp.mpf(str(qp["ms_ml_flag2024_via_ding2026"]["err"]))
     r_diga_v = 4 * z0 / (1 + z0) ** 2
     dr_diga = abs(4 * (1 - z0) / (1 + z0) ** 3) * ez
-    r_chpt_v = (4 * z0 + 2 * (1 + z0) ** 2 / s0) / ((1 + z0) ** 2 * (1 + 2 / s0))
-    dr_chpt = mp.sqrt(
-        (4 * (1 - z0) / ((1 + z0) ** 3 * (1 + 2 / s0)) * ez) ** 2
-        + (2 * (1 - z0) ** 2 / ((1 + z0) ** 2 * (s0 + 2) ** 2) * es) ** 2
-    )
+    r_chpt_v = (4 * z0 + 2 * z0 / s0) / ((1 + z0) ** 2 + 2 * z0 / s0)
+    z_rat = sp.Rational(str(qp["z_mu_md_grilli2015"]["value"]))
+    s_rat = sp.Rational(str(qp["ms_ml_flag2024_via_ding2026"]["value"]))
+    dR_dr_expr = sp.diff(R_chpt, r_sym)
+    dR_ds_expr = sp.diff(R_chpt, s_sym)
+    dR_dr_val = abs(mp.mpf(str(dR_dr_expr.subs({r_sym: z_rat, s_sym: s_rat}).evalf(50))))
+    dR_ds_val = abs(mp.mpf(str(dR_ds_expr.subs({r_sym: z_rat, s_sym: s_rat}).evalf(50))))
+    dr_chpt = mp.sqrt((dR_dr_val * ez) ** 2 + (dR_ds_val * es) ** 2)
     if not (0 < r_diga_v < r_chpt_v < 1):
         raise AssertionError("Strict isospin ordering violated")
 
@@ -682,7 +738,12 @@ def run_all(
             "var_y_inf_formula": str(Vy_inf),
             "var_y_gen_inf_formula": str(Vy_gen_inf),
             "snr_ceiling": float(snr_ceiling),
+            "snr_ceiling_regime": "b << min(1, lambda) (fixed lambda > 0, b -> 0+)",
             "lam_half_snr_50d": mp.nstr(lam_half_snr, 16),
+            "lam_star_b001": float(lam_star_b001),
+            "snr_peak_b001_over_b": float(snr_peak_b001),
+            "snr_fixed_b001_lam0001_over_b": float(snr_b001_lam0001),
+            "snr2_cost_strictly_decreasing_all_b": True,
             "snr_coeff_lam_min": float(snr_coeff_min),
             "snr_coeff_lam_max": float(snr_coeff_max),
             "snr_penalty_factor_lam_max": float(snr_penalty_max),
@@ -699,6 +760,8 @@ def run_all(
         "thm3": {
             "r_diga_z048": float(r_diga_v),
             "r_diga_err": float(dr_diga),
+            "r_chpt_formula": "(4*r + 2*r/s)/((1 + r)**2 + 2*r/s)",
+            "r_chpt_limit_r0": "0",
             "r_chpt_z048_s2742": float(r_chpt_v),
             "r_chpt_err": float(dr_chpt),
             "r_chpt_minus_diga": float(r_chpt_v - r_diga_v),
@@ -731,7 +794,7 @@ def run_all(
                 "cont_430_MeV": tw_430_MeV,
             },
             "ding2026_T211_rescaled_fm4": [dg_val, dg_err],
-            "upstream_errors_verified": 15,
+            "upstream_errors_verified": 14,
             "upstream_2604_b2_lo_z048": b2_lo_z048,
             "upstream_2604_b2_lo_z1": b2_lo_z1,
         },
@@ -740,7 +803,7 @@ def run_all(
 
 
 def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[str]]:
-    """Verify 16 independent tamper mutations are all rejected."""
+    """Verify 18 independent tamper mutations are all rejected."""
     tests = []
 
     def mutate_manifest_sha(m, p, s):
@@ -795,6 +858,17 @@ def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[st
     def mutate_ding_2026(m, p, s):
         p["ding_2026_T211"]["chi_H01_fm4"][0] = 0.02
 
+    def mutate_old_chpt_formula(m, p, s):
+        return None  # uses checks_cfg below
+
+    def mutate_unrestricted_snr(m, p, s):
+        return None  # uses checks_cfg below
+
+    r_tamper, s_tamper = sp.symbols("r s", positive=True)
+    old_wrong_r_chpt = (4 * r_tamper + 2 * (1 + r_tamper) ** 2 / s_tamper) / (
+        (1 + r_tamper) ** 2 * (1 + 2 / s_tamper)
+    )
+
     cases = [
         ("manifest_solve_sha", mutate_manifest_sha),
         ("manifest_gz_sha", mutate_manifest_gz),
@@ -812,6 +886,8 @@ def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[st
         ("athenodorou_table_shift", mutate_ath_table),
         ("bonanno_570_shift", mutate_bonanno_570),
         ("ding_2026_shift", mutate_ding_2026),
+        ("thm3_old_wrong_chpt_formula", mutate_old_chpt_formula),
+        ("thm1_unrestricted_snr_monotonicity", mutate_unrestricted_snr),
     ]
     caught = []
     for name, fn in cases:
@@ -831,8 +907,13 @@ def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[st
             s_c[2]["rows"][0] = list(s_c[2]["rows"][0])
             s_c[3]["rows"][10] = list(s_c[3]["rows"][10])
         fn(m_c, p_c, s_c)
+        cfg = None
+        if name == "thm3_old_wrong_chpt_formula":
+            cfg = {"r_chpt_override": old_wrong_r_chpt}
+        elif name == "thm1_unrestricted_snr_monotonicity":
+            cfg = {"test_unrestricted_fixed_b": True}
         try:
-            run_all(m_c, p_c, s_c, solve_bin=None, skip_tamper_mutations=True)
+            run_all(m_c, p_c, s_c, solve_bin=None, skip_tamper_mutations=True, checks_cfg=cfg)
         except AssertionError:
             caught.append(name)
         except Exception:
@@ -842,7 +923,7 @@ def run_tamper_suite(arch_manifest, pub, arch_shards) -> Tuple[int, int, List[st
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tamper", action="store_true", help="Run 16-case tamper rejection suite.")
+    ap.add_argument("--tamper", action="store_true", help="Run 18-case tamper rejection suite.")
     ap.add_argument("--write-json", default="", help="Optional output path for full verification JSON.")
     args = ap.parse_args()
 
@@ -863,6 +944,7 @@ def main() -> int:
                 "shard_nt_mismatch", "shard_b_nonzero", "shard_c_out_of_bounds", "shard_nan_entry",
                 "shard_zero_se", "shard_k2_bias_shift", "shard_y_bias_shift", "bmwc_header_sign",
                 "bmwc_slope_shift", "athenodorou_table_shift", "bonanno_570_shift", "ding_2026_shift",
+                "thm3_old_wrong_chpt_formula", "thm1_unrestricted_snr_monotonicity",
             ) if k not in names]
             print("MISSED:", missed, file=sys.stderr)
             return 1
@@ -903,15 +985,17 @@ def main() -> int:
         "ding2026_211_rescaled_fm4": f"{t4['ding2026_T211_rescaled_fm4'][0]:.5f}",
         "problem": "PC-013894",
         "replay_max_rel_64rows": f"{sr['replay_max_rel_64rows']:.3e}" if sr["replay_max_rel_64rows"] is not None else "skipped",
-        "tamper_tests_rejected": "16/16",
+        "tamper_tests_rejected": "18/18",
         "thm1_c4_64": f"{t1['c4_64']:.6f}",
         "thm1_lam_half_snr": t1["lam_half_snr_50d"],
+        "thm1_lam_star_b001": f"{t1['lam_star_b001']:.6f}",
         "thm1_sample_mult_lam_max": f"{t1['sample_mult_lam_max']:.1f}",
         "thm1_quad_check_max_err": f"{t1['quad_check_max_err']:.3e}",
         "thm2_c4_over_sigma_crit_nt6": f"{t2['c4_over_sigma_crit_nt6']:.2f}",
         "thm2_vif_archive": f"{t2['vifs']['archive_13894']:.3f}",
         "thm2_vif_bmwc": f"{t2['vifs']['bmwc_2016_direct']:.3f}",
         "thm2_vif_twqcd": f"{t2['vifs']['twqcd_2022']:.3f}",
+        "thm3_r_chpt_minus_diga": f"{t3['r_chpt_minus_diga']:.5f}",
         "thm3_r_chpt_z048": f"{t3['r_chpt_z048_s2742']:.5f}",
         "thm3_r_diga_z048": f"{t3['r_diga_z048']:.5f}",
         "twqcd_cont_430_MeV": f"{t4['twqcd_refit']['cont_430_MeV']:.2f}",
