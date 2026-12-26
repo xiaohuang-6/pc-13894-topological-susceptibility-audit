@@ -1,0 +1,90 @@
+{
+  "id": "PC-013894",
+  "no": 13894,
+  "title": "Continuum normalization of hot-QCD topological susceptibility across temperatures",
+  "summary": "Can different lattice simulation methods be reconciled into one reliable temperature curve for topological fluctuations in hot quark-gluon matter?",
+  "statement": "Consider equilibrium pure-QCD (electromagnetic coupling set to zero) at vacuum angle θ = 0 and vanishing quark chemical potentials above the chiral crossover temperature T_c ≃ 155 MeV up to temperatures T ~ 1 GeV, and let χ(T) = ∂²f(θ, T)/∂θ²|_{θ=0} = lim_{V_4→∞} ⟨Q²⟩_{θ=0} / V_4 denote the continuum, infinite-volume topological susceptibility. Specify the quark-mass and flavor scheme explicitly so that cross-collaboration curves are compared on a common physical definition: two degenerate light quarks at the physical average mass m_u = m_d = m_ℓ^phys (with the ~12% analytical/chiral-rescaling relation to physical isospin-broken m_u ≠ m_d tracked explicitly), a physical strange quark (N_f = 2+1 for T ≲ 250 MeV), and a physical dynamical charm quark (N_f = 2+1+1, with N_f = 2+1 → 2+1+1 matching quantified across 250 MeV ≲ T ≲ 1 GeV where m_c / T ~ O(1)). Reconcile the discordant absolute continuum values of χ(T) currently obtained across staggered fixed-sector/eigenvalue-reweighted, staggered spectral-projector, Wilson twisted-mass, domain-wall, and overlap lattice formulations, including over 300–600 MeV where several determinations share a dilute-instanton-gas-like power-law slope χ^(1/4)(T) ∝ T^(−b) (b ≈ 2) yet differ substantially in amplitude, to establish a consistent continuum curve χ(T) with controlled systematic uncertainties from chiral-symmetry-breaking cutoff artifacts, topological-sector sampling, scale setting, and charm-quark decoupling.",
+  "field": "high_energy",
+  "sub": "beyond-the-standard-model",
+  "also": [
+    "nuclear",
+    "cosmology"
+  ],
+  "tags": [
+    "lattice QCD",
+    "topological susceptibility",
+    "continuum extrapolation",
+    "axion misalignment"
+  ],
+  "type": "computational_prediction",
+  "status": "partially_resolved",
+  "recently_solved": false,
+  "year": 2022,
+  "evidence": "E3",
+  "tier": "research_frontier",
+  "checked": "2026-12-05",
+  "sources": [
+    {
+      "title": "Topological susceptibility of $N_f=2+1$ QCD from staggered fermions spectral projectors at high temperatures",
+      "venue": "Journal of High Energy Physics",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2208.08921",
+      "role": "posed"
+    },
+    {
+      "title": "Lattice QCD for Cosmology",
+      "venue": "Nature 539 (2016) 69",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1606.07494",
+      "role": "progress"
+    },
+    {
+      "venue": "JHEP 09 (2025) 045",
+      "year": 2025,
+      "url": "https://arxiv.org/abs/2502.15407",
+      "role": "progress"
+    },
+    {
+      "title": "Full QCD with milder topological freezing",
+      "venue": "Journal of High Energy Physics",
+      "year": 2024,
+      "url": "https://doi.org/10.1007/jhep08(2024)236",
+      "role": "progress"
+    },
+    {
+      "venue": "COSMIC WISPers White Paper",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2603.03433",
+      "role": "restated as open"
+    },
+    {
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2604.28035",
+      "role": "restated as open"
+    },
+    {
+      "venue": "arXiv review chapter",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2609.21907",
+      "role": "restated as open"
+    }
+  ],
+  "verification": "expert",
+  "settled": [
+    {
+      "text": "Uses different discretization and charge definitions. Its continuum estimates have especially large uncertainty in the intermediate thermal region.",
+      "url": "https://arxiv.org/abs/2502.15407",
+      "locator": "Sec. 5, summary of gluonic and fermionic determinations, Figs. 4 and 13"
+    },
+    {
+      "text": "Preliminary Möbius domain-wall results with physical masses add an independent discretization. The continuum analysis and the topology-freezing problem above 400 MeV remain open.",
+      "url": "https://arxiv.org/abs/2603.23022",
+      "locator": ""
+    },
+    {
+      "text": "Checks the continuum susceptibility near 211 MeV after rescaling from heavier-than-physical light masses. The full scan is at heavier masses.",
+      "url": "https://arxiv.org/abs/2611.09150",
+      "locator": ""
+    }
+  ]
+}

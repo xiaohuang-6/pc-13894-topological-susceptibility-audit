@@ -1,0 +1,53 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 715,
+      "sha256": "909343057673e2073731cab89b026b7f7cabe04a48e6f0626ae5c610464524fb"
+    },
+    "problem.json": {
+      "bytes": 4440,
+      "sha256": "1abfa97d6fd1bf6994b5fd3a55e6ccaf3bf11194603d1bad7af11576ce710875"
+    },
+    "results_0.json.gz": {
+      "compressed_bytes": 405995,
+      "compressed_sha256": "d52315c852dcbe6b6f64f1256afb89f4bc66ea7d910f4567590292720a19dcbc",
+      "uncompressed_bytes": 975324,
+      "uncompressed_name": "results_0.json",
+      "uncompressed_sha256": "62f8ee2f592b6751059272e32bb93d95ba455c933832494bbc69c6e55f2f3dec"
+    },
+    "results_1.json.gz": {
+      "compressed_bytes": 406579,
+      "compressed_sha256": "878069f4d018827cba5003409ffafe6dd51ba150db755c401da8adb888283e5f",
+      "uncompressed_bytes": 976364,
+      "uncompressed_name": "results_1.json",
+      "uncompressed_sha256": "732bdfc86841017322d9763b863341c0b5ddc50dc6b62dd9ad34d384c7ea6b3b"
+    },
+    "results_2.json.gz": {
+      "compressed_bytes": 407372,
+      "compressed_sha256": "9887ceebedc21fcb2e5ac96761ca782876c414085e1b8f40c4f3909e26cea9cf",
+      "uncompressed_bytes": 983841,
+      "uncompressed_name": "results_2.json",
+      "uncompressed_sha256": "57baa30739c706e1751fcf0028a71504afd97506bbcbe280d3f64a42f575f964"
+    },
+    "results_3.json.gz": {
+      "compressed_bytes": 407221,
+      "compressed_sha256": "af038c2cdbf6ebb3f9616a47ea19f489b2f5652677131493ba19c1d081a00a6b",
+      "uncompressed_bytes": 984556,
+      "uncompressed_name": "results_3.json",
+      "uncompressed_sha256": "47a343df6576477a7d2dff5d63db11a4b61b8d6053f975706a16d996078c6059"
+    },
+    "solve.cpp": {
+      "bytes": 1559,
+      "sha256": "910576b5071cab8a26c7b15900ae5015406e557ccd4318207f5d4704115b89fd"
+    }
+  },
+  "omitted_files": [
+    "run.sbatch",
+    "pack-*-*.out",
+    "pack-*-*.err",
+    "stage.txt",
+    "solve (compiled binary)"
+  ],
+  "problem": "PC-013894",
+  "reason_omitted": "cluster account/path metadata redaction and binary reproducibility"
+}

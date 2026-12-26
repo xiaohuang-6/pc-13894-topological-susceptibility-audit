@@ -1,0 +1,692 @@
+{
+  "description": "Factual published numerical tables and parameters extracted directly from arXiv LaTeX sources for PC-13894 verification.",
+  "constants": {
+    "hbar_c_MeV_fm": 197.3269804,
+    "Tc_ref_MeV": 155.0
+  },
+  "quark_mass_parameters": {
+    "z_mu_md_grilli2015": {
+      "value": 0.48,
+      "err": 0.03,
+      "source": "arXiv:1511.02867",
+      "locator": "Axion-v2.0.tex:429,1424"
+    },
+    "ms_ml_flag2024_via_ding2026": {
+      "value": 27.42,
+      "err": 0.12,
+      "source": "arXiv:2611.09150",
+      "locator": "ChiralResponseTopologyPlain.tex:467"
+    },
+    "ms_ml_bmwc2016": {
+      "value": 27.63,
+      "source": "arXiv:1606.07494",
+      "locator": "som_zero.tex:14"
+    },
+    "mc_ms_bmwc2016": {
+      "value": 11.85,
+      "source": "arXiv:1606.07494",
+      "locator": "som_zero.tex:14"
+    },
+    "mc_mc_bmwc2016_GeV": {
+      "value": 1.29,
+      "source": "arXiv:1606.07494",
+      "locator": "som_eos.tex:237"
+    },
+    "Lambda_MSbar_nf4_bmwc2016_MeV": {
+      "value": 290.0,
+      "source": "arXiv:1606.07494",
+      "locator": "som_eos.tex:270"
+    },
+    "ms_ml_athenodorou2022": {
+      "value": 28.15,
+      "source": "arXiv:2208.08921",
+      "locator": "main.tex:341,607,750"
+    },
+    "ms_ml_jlqcd2026": {
+      "value": 27.4,
+      "source": "arXiv:2603.23022",
+      "locator": "proc_lattice2025.tex:113"
+    },
+    "ms_ml_pss2016": {
+      "value": 20.0,
+      "source": "arXiv:1606.03145",
+      "locator": "qcdtop9.tex:162"
+    },
+    "ms_2GeV_pss2016_MeV": {
+      "value": 93.6,
+      "source": "arXiv:1606.03145",
+      "locator": "qcdtop9.tex:542"
+    },
+    "alpha_s_1p5GeV_pss2016": {
+      "value": 0.336,
+      "err_plus": 0.012,
+      "err_minus": 0.008,
+      "source": "arXiv:1606.03145",
+      "locator": "qcdtop9.tex:539"
+    },
+    "ml_2GeV_kotov2025_MeV": {
+      "value": 3.427,
+      "err": 0.051,
+      "source": "arXiv:2502.15407",
+      "locator": "main.tex:257"
+    },
+    "bmwc2016_isospin_factor": {
+      "value": 0.88,
+      "source": "arXiv:1606.07494",
+      "locator": "som_ana.tex:291"
+    }
+  },
+  "bmwc_2016_table_s9": {
+    "source": "arXiv:1606.07494",
+    "locator": "som_ana.tex:302-335 (Table S9 / ta:chi)",
+    "note": "Header literally reads '-log10(chi [fm^-4])' but tabulated entries are negative log10(chi [fm^-4]) values (sign slip in header).",
+    "scheme": "full QCD (u,d,s,c,b) with isospin-breaking factor 4 m_u m_d / (m_u + m_d)^2 approx 0.88",
+    "rows": [
+      [
+        100,
+        -1.66,
+        0.05
+      ],
+      [
+        120,
+        -1.65,
+        0.07
+      ],
+      [
+        140,
+        -1.75,
+        0.09
+      ],
+      [
+        170,
+        -2.18,
+        0.05
+      ],
+      [
+        200,
+        -2.72,
+        0.06
+      ],
+      [
+        240,
+        -3.39,
+        0.06
+      ],
+      [
+        290,
+        -4.11,
+        0.06
+      ],
+      [
+        350,
+        -4.74,
+        0.06
+      ],
+      [
+        420,
+        -5.34,
+        0.07
+      ],
+      [
+        500,
+        -5.9,
+        0.08
+      ],
+      [
+        600,
+        -6.49,
+        0.09
+      ],
+      [
+        720,
+        -7.08,
+        0.11
+      ],
+      [
+        860,
+        -7.67,
+        0.13
+      ],
+      [
+        1000,
+        -8.17,
+        0.15
+      ],
+      [
+        1200,
+        -8.79,
+        0.17
+      ],
+      [
+        1500,
+        -9.56,
+        0.2
+      ],
+      [
+        1800,
+        -10.2,
+        0.23
+      ],
+      [
+        2100,
+        -10.75,
+        0.26
+      ],
+      [
+        2500,
+        -11.38,
+        0.28
+      ],
+      [
+        3000,
+        -12.05,
+        0.33
+      ]
+    ]
+  },
+  "athenodorou_2022_table_3": {
+    "source": "arXiv:2208.08921",
+    "locator": "main.tex:902-918 (tab:final_values_chi_vs_T)",
+    "scheme": "Nf=2+1 physical point, isospin-symmetric (m_u=m_d, m_s/m_l=28.15), chi^(1/4) in MeV",
+    "rows_SP": [
+      [
+        230,
+        49.0,
+        11.0
+      ],
+      [
+        300,
+        41.0,
+        8.0
+      ],
+      [
+        365,
+        26.5,
+        5.5
+      ],
+      [
+        430,
+        15.0,
+        5.0
+      ],
+      [
+        570,
+        8.0,
+        6.0
+      ]
+    ],
+    "rows_gluo": [
+      [
+        230,
+        38.0,
+        8.0
+      ],
+      [
+        300,
+        32.0,
+        10.0
+      ],
+      [
+        365,
+        20.0,
+        7.0
+      ],
+      [
+        430,
+        14.0,
+        5.0
+      ],
+      [
+        570,
+        6.0,
+        6.0
+      ]
+    ],
+    "reported_fits": {
+      "b_SP_all": [
+        1.82,
+        0.43
+      ],
+      "b_gluo_all": [
+        1.67,
+        0.51
+      ],
+      "b_SP_no230": [
+        2.63,
+        0.81
+      ],
+      "b_gluo_no230": [
+        2.3,
+        1.1
+      ],
+      "chi2_dof_SP_all": [
+        2.1,
+        3
+      ],
+      "chi2_dof_gluo_all": [
+        0.54,
+        3
+      ],
+      "chi2_dof_SP_no230": [
+        0.22,
+        2
+      ],
+      "chi2_dof_gluo_no230": [
+        0.06,
+        2
+      ]
+    },
+    "reported_bmwc_430_noiso_MeV": [
+      9.0,
+      0.4
+    ],
+    "reported_bmwc_b_above_170": [
+      1.945,
+      0.023
+    ]
+  },
+  "bonanno_2024_table_5": {
+    "source": "arXiv:2404.14151",
+    "locator": "main.tex:442-460 (tab:contlimit_T570)",
+    "scheme": "Nf=2+1 physical point, isospin-symmetric, T=570 MeV, chi^(1/4) in MeV",
+    "rows_finite_a": [
+      [
+        0.0429,
+        36.7,
+        2.6
+      ],
+      [
+        0.0343,
+        27.4,
+        1.1
+      ],
+      [
+        0.0286,
+        19.22,
+        0.71
+      ],
+      [
+        0.0215,
+        14.44,
+        0.77
+      ]
+    ],
+    "reported_continuum": [
+      6.2,
+      1.2
+    ],
+    "reported_continuum_no_coarsest": [
+      6.0,
+      1.5
+    ],
+    "reported_bmwc_570_MeV": [
+      5.5,
+      0.3
+    ]
+  },
+  "pss_2016_continuum_selected": {
+    "source": "arXiv:1606.03145",
+    "locator": "data_to_arxiv/cont_gauge.dat and cont_fermion.dat (165-500 MeV, 1 MeV step)",
+    "scheme": "Nf=2+1 HISQ, m_l=m_s/20 (m_pi approx 160 MeV), isospin-symmetric, chi^(1/4) in MeV",
+    "note": "Exact extracted rows from arXiv data files for comparison temperatures; T=500 MeV is upper edge.",
+    "cont_gauge": [
+      [
+        170,
+        60.997335911383,
+        2.93887915348123
+      ],
+      [
+        200,
+        47.8836175661023,
+        2.24114111890445
+      ],
+      [
+        211,
+        44.2150940793236,
+        2.08436596711093
+      ],
+      [
+        230,
+        38.8903161152672,
+        1.88564459661703
+      ],
+      [
+        250,
+        34.3532009881213,
+        1.74015975425083
+      ],
+      [
+        300,
+        25.1683766580495,
+        2.98730325285587
+      ],
+      [
+        350,
+        18.8498726200403,
+        2.68527729873021
+      ],
+      [
+        365,
+        17.427920991855,
+        2.61976360213597
+      ],
+      [
+        400,
+        14.6923242053151,
+        2.48323967087559
+      ],
+      [
+        420,
+        13.4175825178179,
+        2.411161428088
+      ],
+      [
+        430,
+        12.8436543195268,
+        2.37620899002951
+      ],
+      [
+        450,
+        11.8046039675996,
+        2.30813058809753
+      ],
+      [
+        500,
+        9.71334472532321,
+        2.14740519287128
+      ]
+    ],
+    "cont_fermion": [
+      [
+        170,
+        68.0847394705252,
+        5.04408084471989
+      ],
+      [
+        200,
+        49.769128056887,
+        4.18536732764006
+      ],
+      [
+        211,
+        44.8997001726734,
+        4.05028655419007
+      ],
+      [
+        230,
+        38.0499808021001,
+        3.88388368357674
+      ],
+      [
+        250,
+        31.9552925484549,
+        6.03899054009836
+      ],
+      [
+        300,
+        21.259699553819,
+        4.25494858684652
+      ],
+      [
+        350,
+        15.1797934404252,
+        3.63478362829253
+      ],
+      [
+        365,
+        13.8662263712527,
+        3.51059387587333
+      ],
+      [
+        400,
+        11.4009091586274,
+        3.26146906037562
+      ],
+      [
+        420,
+        10.2814277022722,
+        3.13442682272741
+      ],
+      [
+        430,
+        9.7837993985896,
+        3.07381237808818
+      ],
+      [
+        450,
+        8.89334758598577,
+        2.95749888700893
+      ],
+      [
+        500,
+        7.14411820400011,
+        2.69143972335202
+      ]
+    ]
+  },
+  "twqcd_2022_table_1": {
+    "source": "arXiv:2204.01556",
+    "locator": "chit_T_v3.tex:872-910 (tab:15_ensembles)",
+    "scheme": "Nf=2+1+1 optimal domain-wall, isospin-symmetric, chi^(1/4) in fm^-1",
+    "columns": [
+      "a_fm",
+      "T_MeV",
+      "chi14_fm_inv",
+      "err_fm_inv"
+    ],
+    "rows": [
+      [
+        0.0636,
+        155,
+        0.42,
+        0.008
+      ],
+      [
+        0.0685,
+        180,
+        0.418,
+        0.007
+      ],
+      [
+        0.0636,
+        193,
+        0.417,
+        0.005
+      ],
+      [
+        0.0748,
+        219,
+        0.425,
+        0.009
+      ],
+      [
+        0.0685,
+        240,
+        0.403,
+        0.007
+      ],
+      [
+        0.0636,
+        258,
+        0.392,
+        0.006
+      ],
+      [
+        0.0748,
+        263,
+        0.402,
+        0.007
+      ],
+      [
+        0.0685,
+        288,
+        0.374,
+        0.009
+      ],
+      [
+        0.0636,
+        310,
+        0.358,
+        0.004
+      ],
+      [
+        0.0748,
+        329,
+        0.353,
+        0.007
+      ],
+      [
+        0.0685,
+        360,
+        0.32,
+        0.005
+      ],
+      [
+        0.0636,
+        387,
+        0.294,
+        0.006
+      ],
+      [
+        0.0748,
+        438,
+        0.254,
+        0.006
+      ],
+      [
+        0.0685,
+        479,
+        0.226,
+        0.006
+      ],
+      [
+        0.0636,
+        516,
+        0.202,
+        0.007
+      ]
+    ],
+    "Tc_MeV": 150.0,
+    "reported_fit": {
+      "c0": [
+        1.89,
+        0.03
+      ],
+      "c1": [
+        32.2,
+        6.8
+      ],
+      "p": [
+        2.03,
+        0.05
+      ],
+      "b1": [
+        -2.42,
+        0.19
+      ],
+      "b2": [
+        6.25,
+        0.14
+      ],
+      "chi2_dof": 0.21
+    }
+  },
+  "ding_2026_T211": {
+    "source": "arXiv:2611.09150",
+    "locator": "ChiralResponseTopologyPlain.tex:460-471",
+    "scheme": "Nf=2+1 HISQ eigenvalue-reweighted, continuum at T=210.8 MeV, H=m_l/m_s=1/10 (m_pi approx 220 MeV)",
+    "chi_H01_fm4": [
+      0.00833,
+      0.00054
+    ],
+    "C_top": [
+      1.81,
+      0.1
+    ],
+    "H_phys_inv": [
+      27.42,
+      0.12
+    ],
+    "reported_chi_phys_fm4": [
+      0.00134,
+      0.00015
+    ],
+    "reported_bmwc_ref_fm4": [
+      0.00133,
+      0.00014
+    ]
+  },
+  "continuum_designs": {
+    "archive_13894": {
+      "kind": "inv_Nt2",
+      "values": [
+        6,
+        8,
+        10,
+        12
+      ]
+    },
+    "archive_13894_no6": {
+      "kind": "inv_Nt2",
+      "values": [
+        8,
+        10,
+        12
+      ]
+    },
+    "bmwc_2016_direct": {
+      "kind": "inv_Nt2",
+      "values": [
+        6,
+        8,
+        10,
+        12,
+        16,
+        20
+      ]
+    },
+    "athenodorou_2022_T430": {
+      "kind": "inv_Nt2",
+      "values": [
+        8,
+        10,
+        12,
+        14,
+        16
+      ]
+    },
+    "jlqcd_2026_T250": {
+      "kind": "inv_Nt2",
+      "values": [
+        10,
+        12,
+        16
+      ]
+    },
+    "kotov_2025_BCD": {
+      "kind": "a_fm",
+      "values": [
+        0.07957,
+        0.06821,
+        0.05692
+      ]
+    },
+    "twqcd_2022": {
+      "kind": "a_fm",
+      "values": [
+        0.0748,
+        0.0685,
+        0.0636
+      ]
+    },
+    "bonanno_2024_T570": {
+      "kind": "a_fm",
+      "values": [
+        0.0429,
+        0.0343,
+        0.0286,
+        0.0215
+      ]
+    }
+  }
+}

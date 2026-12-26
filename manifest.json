@@ -1,0 +1,87 @@
+{
+  "claim_type": "partial_result",
+  "expected_output_file": "check_output.txt",
+  "files": {
+    "LICENSE": {
+      "bytes": 779,
+      "sha256": "ea6d9d20e789a31e7298e7b704ed5efcf2f23a067d37f28f24500e6a2dfad3ad"
+    },
+    "README.md": {
+      "bytes": 4925,
+      "sha256": "5d193b4004bdb04233bd3cfba41b3e65c78e7ad0fd64201dc360808d4e786595"
+    },
+    "archive/README.md": {
+      "bytes": 715,
+      "sha256": "909343057673e2073731cab89b026b7f7cabe04a48e6f0626ae5c610464524fb"
+    },
+    "archive/problem.json": {
+      "bytes": 4440,
+      "sha256": "1abfa97d6fd1bf6994b5fd3a55e6ccaf3bf11194603d1bad7af11576ce710875"
+    },
+    "archive/results_0.json.gz": {
+      "bytes": 405995,
+      "sha256": "d52315c852dcbe6b6f64f1256afb89f4bc66ea7d910f4567590292720a19dcbc"
+    },
+    "archive/results_1.json.gz": {
+      "bytes": 406579,
+      "sha256": "878069f4d018827cba5003409ffafe6dd51ba150db755c401da8adb888283e5f"
+    },
+    "archive/results_2.json.gz": {
+      "bytes": 407372,
+      "sha256": "9887ceebedc21fcb2e5ac96761ca782876c414085e1b8f40c4f3909e26cea9cf"
+    },
+    "archive/results_3.json.gz": {
+      "bytes": 407221,
+      "sha256": "af038c2cdbf6ebb3f9616a47ea19f489b2f5652677131493ba19c1d081a00a6b"
+    },
+    "archive/solve.cpp": {
+      "bytes": 1559,
+      "sha256": "910576b5071cab8a26c7b15900ae5015406e557ccd4318207f5d4704115b89fd"
+    },
+    "check_output.txt": {
+      "bytes": 1191,
+      "sha256": "3c37bdcb52416ee54537c8eed083a086a6308a5eabe560fe9775a0b26d93ae78"
+    },
+    "data/archive_manifest.json": {
+      "bytes": 2019,
+      "sha256": "2e16dca63d9c95d038f94edb8ba287348913b9f01e49133b2bd048b3c7e3862b"
+    },
+    "data/published_lattice_data.json": {
+      "bytes": 11689,
+      "sha256": "ce7979c862b15ef494c13395faff5059a7e8f0965efddd68f7a4b53544e8fa11"
+    },
+    "data/verification_results.json": {
+      "bytes": 8939,
+      "sha256": "5da382aa04757e256f59363722d8149422e9738bca2cbd13b4465a2173a2157f"
+    },
+    "log.md": {
+      "bytes": 3351,
+      "sha256": "32ce12b49f64e276381590832bc644c191ec3cd80becaea7ae001888f951cf5f"
+    },
+    "proof.md": {
+      "bytes": 22444,
+      "sha256": "9a2167789d8d44a6ff5766f81cd152182ea714a5dcb81718bf85f0b92d4d8e7f"
+    },
+    "scripts/verify_all.py": {
+      "bytes": 45993,
+      "sha256": "a704f9597e04e69b2f0c2c3c4691e6c9bb447a9142161a63839b2ac269ac8ff0"
+    },
+    "src/solve_fixed.cpp": {
+      "bytes": 12837,
+      "sha256": "2dd63d85ce916d1b177a9fa5a2009fbbc8dc4db7afa310da4f38947aa7fe2f79"
+    },
+    "trace/events.jsonl": {
+      "bytes": 2644,
+      "sha256": "e6c74c3a91eebb1ab83118e63f24fc480623a3a6438a629314207f8575c4c718"
+    },
+    "verify.sh": {
+      "bytes": 536,
+      "sha256": "5e28e1a660be388469e3e9de31f35279473c0d1062896b1272d2216b0356f07b"
+    }
+  },
+  "problem": "PC-013894",
+  "tamper_command": "PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/verify_all.py --tamper",
+  "tamper_tests_rejected": "16/16",
+  "title": "Archive audit, exact Skellam cumulant and continuum-limit bounds, and primary-source lattice audit for hot-QCD topological susceptibility",
+  "verify_command": "PYTHONDONTWRITEBYTECODE=1 bash verify.sh"
+}
